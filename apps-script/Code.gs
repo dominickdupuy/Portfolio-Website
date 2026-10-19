@@ -20,8 +20,9 @@
  * because this spreadsheet starts empty — nothing exists to shift down.
  *
  * Setup:
- *   1. Paste this file into Code.gs and save. SPREADSHEET_ID below already
- *      points at the traffic spreadsheet.
+ *   1. Paste this file into Code.gs and save. Add a script property named
+ *      SPREADSHEET_ID holding the traffic spreadsheet's ID (the long segment
+ *      of its URL between /d/ and /edit).
  *   2. Project Settings (gear icon) -> Script Properties -> Add script
  *      property: name TRAFFIC_TOKEN, value = the same long random string as
  *      the server's SHEETS_TOKEN environment variable.
@@ -40,7 +41,8 @@
  * editor's Executions list. Use the GET probes on doGet() to diagnose instead.
  */
 
-var SPREADSHEET_ID = '1Ls-Ix3La3pHduI7w06JYkHXBK1lkjH1bZRiEV0-acLU';
+// Kept out of the repo along with the token: the sheet holds visitor IPs.
+var SPREADSHEET_ID = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
 
 /**
  * Shared secret, read from Script Properties rather than hardcoded, because

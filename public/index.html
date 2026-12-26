@@ -875,6 +875,8 @@
       // Text drawn before the web font arrived must be drawn again once it has.
       if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', repaint);
       canvas.addEventListener('contextrestored', repaint);
+      // Some phones blank a canvas while the tab is hidden and don't say so.
+      document.addEventListener('visibilitychange', repaint);
       resize();
       (function tick() { frame(); requestAnimationFrame(tick); })();
     })();

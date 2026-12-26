@@ -653,7 +653,7 @@
       if (!canvas) return;
 
       var soundOn = false, audioCtx = null, lastBlip = 0;
-      var W = 0, H = 0, lastIdx = -1;
+      var W = 0, H = 0, lastIdx = -1, drawn = '';
       var cam = { zoom: CLIMB_ZOOM, cx: 0.02, cy: 0.1, reveal: 0.02, alpha: 1 };
 
       function rgba(a) {
@@ -706,7 +706,12 @@
         W = canvas.clientWidth; H = canvas.clientHeight;
         canvas.width = W * dpr; canvas.height = H * dpr;
         canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+        repaint();
       }
+
+      // The picture depends only on scroll position and layout, so a frame where
+      // neither changed is skipped instead of redrawn 60 times a second.
+      function repaint() { drawn = ''; }
 
       function initAudio() {
         if (audioCtx) { audioCtx.resume(); return; }
@@ -742,6 +747,9 @@
         var revealEl = document.getElementById('reveal');
         if (!revealEl) return;
         var bottom = revealEl.offsetTop + revealEl.offsetHeight;
+        var state = bottom + '|' + window.scrollY + '|' + window.innerHeight;
+        if (state === drawn) return;
+        drawn = state;
         var span = Math.max(1, bottom - window.innerHeight);
         var cp = Math.min(1, Math.max(0, window.scrollY / span));
         var cl = function (x) { return Math.min(1, Math.max(0, x)); };
@@ -864,6 +872,9 @@
       }
 
       window.addEventListener('resize', resize);
+      // Text drawn before the web font arrived must be drawn again once it has.
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', repaint);
+      canvas.addEventListener('contextrestored', repaint);
       resize();
       (function tick() { frame(); requestAnimationFrame(tick); })();
     })();
